@@ -2,6 +2,7 @@
 import { useEffect } from 'react'
 import { X, Phone, MessageCircle, Send } from 'lucide-react'
 import { useT } from '@/lib/StaticTranslationProvider'
+import LeadForm from './LeadForm'
 
 interface ConsultModalProps {
   open: boolean
@@ -76,7 +77,8 @@ export default function ConsultModal({ open, onClose, propertyName }: ConsultMod
         border: '1px solid rgba(139,105,20,0.25)',
         boxShadow: '0 24px 80px rgba(0,0,0,0.8)',
         borderRadius: 4,
-        overflow: 'hidden',
+        maxHeight: 'calc(100dvh - 2rem)',
+        overflowY: 'auto',
         animation: 'fadeUp 0.25s ease both',
       }}>
         {/* Header */}
@@ -109,8 +111,19 @@ export default function ConsultModal({ open, onClose, propertyName }: ConsultMod
           </p>
         </div>
 
+        {/* Lead form */}
+        <div style={{ padding: '1rem 1.5rem 0.25rem' }}>
+          <LeadForm propertyName={propertyName} />
+        </div>
+
         {/* Contacts */}
-        <div style={{ padding: '1rem 1.5rem' }}>
+        <div style={{ padding: '0.75rem 1.5rem 1rem' }}>
+          <div style={{
+            fontFamily: 'var(--font-mono)', fontSize: '0.58rem', color: 'var(--tm)',
+            letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 8,
+          }}>
+            {tr('consult.orMessenger')}
+          </div>
           {contacts.map((c, i) => (
             <a
               key={i}

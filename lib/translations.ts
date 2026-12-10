@@ -236,6 +236,23 @@ const T: Dict = {
   'consult.phone':    { en: 'Phone',                                       ru: 'Телефон',                                       am: 'Phone' },
   'consult.footer':   { en: "We'll respond within 15 min · Mon–Sun 9:00–21:00", ru: 'Ответим в течение 15 минут · Пн–Вс 9:00–21:00', am: "We'll respond within 15 min · Mon–Sun 9:00–21:00" },
   'contact.phone':    { en: 'Phone',                                       ru: 'Телефон',                                       am: 'Հեռախոսահամար' },
+  'consult.orMessenger': { en: 'Or message us directly',                ru: 'Или напишите нам напрямую',                     am: 'Or message us directly' },
+  'consult.leaveRequest':{ en: 'LEAVE A REQUEST',                        ru: 'ОСТАВИТЬ ЗАЯВКУ',                               am: 'LEAVE A REQUEST' },
+
+  // ── Lead form ─────────────────────────────────────────────────────────
+  'lead.title':         { en: 'Leave a request',                         ru: 'Оставить заявку',                               am: 'Leave a request' },
+  'lead.name':          { en: 'Your name',                               ru: 'Ваше имя',                                      am: 'Your name' },
+  'lead.contact':       { en: 'Phone, WhatsApp or Telegram',             ru: 'Телефон, WhatsApp или Telegram',                am: 'Phone, WhatsApp or Telegram' },
+  'lead.message':       { en: 'What are you looking for? (optional)',    ru: 'Что ищете? (необязательно)',                    am: 'What are you looking for? (optional)' },
+  'lead.interestedIn':  { en: "I'm interested in",                       ru: 'Интересует',                                    am: "I'm interested in" },
+  'lead.submit':        { en: 'SEND REQUEST',                            ru: 'ОТПРАВИТЬ ЗАЯВКУ',                              am: 'SEND REQUEST' },
+  'lead.sending':       { en: 'SENDING…',                                ru: 'ОТПРАВЛЯЕМ…',                                   am: 'SENDING…' },
+  'lead.sent':          { en: 'Thank you! We will contact you shortly.', ru: 'Спасибо! Мы скоро с вами свяжемся.',            am: 'Thank you! We will contact you shortly.' },
+  'lead.fallback':      { en: 'Almost done: send your request via WhatsApp', ru: 'Почти готово: отправьте заявку через WhatsApp', am: 'Almost done: send your request via WhatsApp' },
+  'lead.sendWhatsApp':  { en: 'SEND VIA WHATSAPP',                       ru: 'ОТПРАВИТЬ В WHATSAPP',                          am: 'SEND VIA WHATSAPP' },
+  'lead.invalid':       { en: 'Enter your name and a phone number, @telegram or email', ru: 'Укажите имя и телефон, @telegram или email', am: 'Enter your name and a phone number, @telegram or email' },
+  'lead.rateLimited':   { en: 'Too many requests. Please try again later or message us.', ru: 'Слишком много заявок. Попробуйте позже или напишите нам.', am: 'Too many requests. Please try again later or message us.' },
+  'lead.privacy':       { en: 'We use your contact only to reply to this request', ru: 'Контакт используем только для ответа на заявку', am: 'We use your contact only to reply to this request' },
 
   // ── Toast notifications ───────────────────────────────────────────────
   'toast.linkCopied':            { en: 'Link copied',           ru: 'Ссылка скопирована',      am: 'Հղումը պատճենված է' },
