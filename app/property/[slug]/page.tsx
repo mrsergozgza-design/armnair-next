@@ -1,12 +1,9 @@
 import { fetchComplexesFromSheets } from '@/lib/googleSheets'
 import { notFound } from 'next/navigation'
 import PropertyPageContent from '@/components/PropertyPageContent'
+import { toSlug } from '@/lib/site'
 
 export const revalidate = 60
-
-function toSlug(name: string) {
-  return name.toLowerCase().replace(/\s+/g, '-')
-}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
@@ -16,6 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${property.name} — ArmNair`,
     description: property.description || `${property.name} — ${property.developer}, ${property.district}`,
+    alternates: { canonical: `/property/${encodeURIComponent(toSlug(property.name))}` },
     openGraph: {
       title: property.name,
       description: property.description,
