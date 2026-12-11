@@ -9,20 +9,11 @@ import { useTheme } from './ThemeProvider'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { useT } from '@/lib/StaticTranslationProvider'
 import { useToast } from '@/lib/ToastContext'
+import MapSkeleton from './MapSkeleton'
 
 const MapPanel = dynamic(() => import('./MapPanel'), {
   ssr: false,
-  loading: () => (
-    <div style={{
-      width:'100%', height:'100%',
-      background:'var(--surface)',
-      display:'flex', alignItems:'center', justifyContent:'center',
-      fontFamily:'var(--font-mono)', fontSize:'0.7rem', color:'var(--tm)',
-      letterSpacing:'0.1em',
-    }}>
-      Loading map…
-    </div>
-  ),
+  loading: () => <MapSkeleton />,
 })
 
 interface Props {

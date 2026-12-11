@@ -5,6 +5,7 @@ import LanguageProvider from '@/lib/LanguageContext'
 import StaticTranslationProvider from '@/lib/StaticTranslationProvider'
 import ToastProvider from '@/lib/ToastContext'
 import PageTransition from '@/components/PageTransition'
+import { SITE_URL } from '@/lib/site'
 import './globals.css'
 
 const cormorant = Cormorant_Garamond({
@@ -22,6 +23,7 @@ const notoArmenian = Noto_Sans_Armenian({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: 'ArmNair',
   description: 'Real Estate Yerevan',
   icons: {

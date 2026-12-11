@@ -14,10 +14,12 @@ import {
   BarElement, Filler, Tooltip,
 } from 'chart.js'
 import { Line, Bar } from 'react-chartjs-2'
+import MapSkeleton from './MapSkeleton'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Filler, Tooltip)
 
-const MiniMap = dynamic(() => import('./MiniMap'), { ssr: false })
+const MiniMap = dynamic(() => import('./MiniMap'), { ssr: false, loading: () => <MapSkeleton /> })
+const ConsultModal = dynamic(() => import('./ConsultModal'), { ssr: false })
 
 export default function PropertyPageContent({ property: c }: { property: Complex }) {
   const { theme } = useTheme()
@@ -35,6 +37,8 @@ export default function PropertyPageContent({ property: c }: { property: Complex
     },
     lang, cacheId, 'ru',
   )
+
+  const [consultOpen, setConsultOpen] = useState(false)
 
   // Tax calculator state
   const [area, setArea] = useState(60)
@@ -544,9 +548,27 @@ export default function PropertyPageContent({ property: c }: { property: Complex
               <Phone size={14} />
               {tr('modal.getConsult')}
             </a>
+            <button
+              type="button"
+              onClick={() => setConsultOpen(true)}
+              style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+                width: '100%', marginTop: 8,
+                background: 'transparent', border: '1px solid rgba(160,120,32,0.25)',
+                color: 'var(--t2)', cursor: 'pointer',
+                fontFamily: 'var(--font-mono)', fontSize: '0.68rem',
+                letterSpacing: '0.1em', padding: '0.7rem',
+                transition: 'border-color 0.2s',
+              }}
+              onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(160,120,32,0.5)')}
+              onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(160,120,32,0.25)')}
+            >
+              {tr('consult.leaveRequest')}
+            </button>
           </div>
         </div>
       </div>
+      <ConsultModal open={consultOpen} onClose={() => setConsultOpen(false)} propertyName={c.name} />
     </div>
   )
 }

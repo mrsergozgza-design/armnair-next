@@ -21,20 +21,11 @@ import ComparisonModal from '@/components/ComparisonModal'
 import AnalyticsPage from '@/components/analytics/AnalyticsPage'
 import CatalogPage from '@/components/CatalogPage'
 import MobileTabBar from '@/components/MobileTabBar'
+import MapSkeleton from '@/components/MapSkeleton'
 
 const MapPanel = dynamic(() => import('@/components/MapPanel'), {
   ssr: false,
-  loading: () => (
-    <div style={{
-      width: '100%', height: '100%',
-      background: 'var(--surface)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--tm)',
-      letterSpacing: '0.1em',
-    }}>
-      Loading map…
-    </div>
-  ),
+  loading: () => <MapSkeleton />,
 })
 
 interface Filters {
