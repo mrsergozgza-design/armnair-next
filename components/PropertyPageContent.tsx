@@ -9,6 +9,7 @@ import { useTheme } from './ThemeProvider'
 import { useLang } from '@/lib/LanguageContext'
 import { useT, useTStatus } from '@/lib/StaticTranslationProvider'
 import { useAutoTranslateBatch } from '@/lib/useAutoTranslate'
+import { trackLanding, trackView } from '@/lib/leadContext'
 import {
   Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement,
   BarElement, Filler, Tooltip,
@@ -39,6 +40,7 @@ export default function PropertyPageContent({ property: c }: { property: Complex
   )
 
   const [consultOpen, setConsultOpen] = useState(false)
+  useEffect(() => { trackLanding(); trackView(c.name) }, [c.name])
 
   // Tax calculator state
   const [area, setArea] = useState(60)

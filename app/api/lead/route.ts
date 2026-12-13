@@ -8,19 +8,38 @@ import { NextResponse } from 'next/server'
  *   LEAD_WEBHOOK_URL                      — JSON POST в CRM или любой вебхук (Make, n8n, своя CRM)
  *   LEAD_WEBHOOK_SECRET (необязательно)   — уйдёт в заголовке X-Lead-Secret
  *
+ * В вебхук уходит готовый к CRM лид: source «Arinayi», рынок «Ереван», телефон/telegram/email
+ * разобраны из поля контакта, а в request/notes — что человек искал (ЖК, фильтры, откуда пришёл).
+ *
  * Если ничего не задано — отвечаем 503 { error: 'not_configured' },
  * и форма на сайте сама открывает WhatsApp с уже заполненным текстом, чтобы лид не потерялся.
  */
 
 export const dynamic = 'force-dynamic'
 
+const SOURCE = 'Arinayi'
+const CHANNELS = ['whatsapp', 'telegram', 'call'] as const
+type Channel = typeof CHANNELS[number]
+const CHANNEL_LABEL: Record<Channel, string> = { whatsapp: 'WhatsApp', telegram: 'Telegram', call: 'Звонок' }
+
+interface SearchContext {
+  landing?: string
+  referrer?: string
+  utm?: Record<string, string>
+  filters?: Record<string, string | number>
+  viewed?: string[]
+  first_seen?: string
+}
+
 interface LeadPayload {
   name: string
   contact: string
   message: string
+  channel?: Channel
   property?: string
   page?: string
   lang?: string
+  context: SearchContext
 }
 
 const MAX = { name: 80, contact: 80, message: 1000, property: 120, page: 300, lang: 5 }
@@ -48,15 +67,81 @@ function isValidContact(v: string): boolean {
   return v.replace(/\D/g, '').length >= 6 || /^@\w{3,}$/.test(v) || /^\S+@\S+\.\S+$/.test(v)
 }
 
+// Контекст поиска приходит из браузера — принимаем только ожидаемые поля и короткие строки
+function cleanContext(raw: unknown): SearchContext {
+  if (!raw || typeof raw !== 'object') return {}
+  const r = raw as Record<string, unknown>
+  const ctx: SearchContext = {}
+  const landing = clean(r.landing, 300); if (landing) ctx.landing = landing
+  const referrer = clean(r.referrer, 120); if (referrer) ctx.referrer = referrer
+  const first = clean(r.first_seen, 40); if (first) ctx.first_seen = first
+  if (r.utm && typeof r.utm === 'object') {
+    const utm: Record<string, string> = {}
+    for (const [k, v] of Object.entries(r.utm as Record<string, unknown>).slice(0, 8)) {
+      if (/^[a-z_]{2,20}$/.test(k)) { const c = clean(v, 120); if (c) utm[k] = c }
+    }
+    if (Object.keys(utm).length) ctx.utm = utm
+  }
+  if (r.filters && typeof r.filters === 'object') {
+    const f: Record<string, string | number> = {}
+    for (const k of ['district', 'developer', 'tax_refund', 'status', 'search']) {
+      const c = clean((r.filters as Record<string, unknown>)[k], 80); if (c) f[k] = c
+    }
+    const price = Number((r.filters as Record<string, unknown>).max_price_usd)
+    if (Number.isFinite(price) && price > 0 && price < 1e8) f.max_price_usd = Math.round(price)
+    if (Object.keys(f).length) ctx.filters = f
+  }
+  if (Array.isArray(r.viewed)) {
+    const viewed = r.viewed.map(v => clean(v, 120)).filter(Boolean).slice(0, 8)
+    if (viewed.length) ctx.viewed = viewed
+  }
+  return ctx
+}
+
+// Разбор поля «Телефон, WhatsApp или Telegram» на отдельные поля CRM
+function splitContact(contact: string): { phone?: string; telegram?: string; email?: string } {
+  const v = contact.trim()
+  if (/^\S+@\S+\.\S+$/.test(v)) return { email: v }
+  if (/^@\w{3,}$/.test(v)) return { telegram: v }
+  const tme = v.match(/t\.me\/(\w{3,})/i); if (tme) return { telegram: '@' + tme[1] }
+  const digits = v.replace(/\D/g, '')
+  if (digits.length >= 6) return { phone: (v.trim().startsWith('+') ? '+' : '') + digits }
+  return {}
+}
+
+const FILTER_LABEL: Record<string, string> = {
+  district: 'район', developer: 'застройщик', max_price_usd: 'бюджет до $', tax_refund: 'возврат налога',
+  status: 'статус', search: 'поиск',
+}
+
+// Одна строка «что искал» для карточки лида
+function searchSummary(lead: LeadPayload): string {
+  const parts: string[] = []
+  if (lead.property) parts.push(`ЖК ${lead.property}`)
+  const f = lead.context.filters
+  if (f) parts.push(Object.entries(f).map(([k, v]) => `${FILTER_LABEL[k] ?? k}: ${k === 'max_price_usd' ? Number(v).toLocaleString('en-US') : v}`).join(', '))
+  const viewed = (lead.context.viewed ?? []).filter(n => n !== lead.property)
+  if (viewed.length) parts.push(`смотрел: ${viewed.join(', ')}`)
+  if (lead.message) parts.push(`«${lead.message}»`)
+  return parts.join(' · ') || 'Общая заявка с сайта'
+}
+
+function sourceLine(ctx: SearchContext): string {
+  const utm = ctx.utm ? Object.entries(ctx.utm).map(([k, v]) => `${k}=${v}`).join(' ') : ''
+  return [ctx.referrer ? `пришёл с ${ctx.referrer}` : 'прямой заход', utm, ctx.landing ? `вход: ${ctx.landing}` : '']
+    .filter(Boolean).join(' · ')
+}
+
 function formatText(lead: LeadPayload): string {
   return [
-    '🏠 Новая заявка ArmNair',
+    `🏠 Новая заявка ${SOURCE}`,
     `Имя: ${lead.name}`,
     `Контакт: ${lead.contact}`,
-    lead.property ? `Объект: ${lead.property}` : '',
-    lead.message ? `Сообщение: ${lead.message}` : '',
-    lead.page ? `Страница: ${lead.page}` : '',
-    lead.lang ? `Язык: ${lead.lang}` : '',
+    lead.channel ? `Ответить в: ${CHANNEL_LABEL[lead.channel]}` : '',
+    `Что искал: ${searchSummary(lead)}`,
+    `Источник: ${sourceLine(lead.context)}`,
+    lead.page ? `Страница заявки: ${lead.page}` : '',
+    lead.lang ? `Язык сайта: ${lead.lang}` : '',
   ].filter(Boolean).join('\n')
 }
 
@@ -75,7 +160,27 @@ async function sendWebhook(lead: LeadPayload, url: string, secret?: string) {
   const res = await fetch(url, {
     method: 'POST',
     headers,
-    body: JSON.stringify({ source: 'armnair.site', created_at: new Date().toISOString(), ...lead }),
+    body: JSON.stringify({
+      // Поля в формате NS CRM (upsert_lead)
+      source: SOURCE,
+      market: 'Ереван',
+      type: 'Покупатель',
+      stage: 'Новый',
+      priority: 'hot',
+      name: lead.name,
+      ...splitContact(lead.contact),
+      request: searchSummary(lead).slice(0, 500),
+      notes: formatText(lead),
+      // Сырые данные заявки
+      contact: lead.contact,
+      preferred_channel: lead.channel,
+      message: lead.message,
+      property: lead.property,
+      page: lead.page,
+      lang: lead.lang,
+      context: lead.context,
+      created_at: new Date().toISOString(),
+    }),
   })
   if (!res.ok) throw new Error(`Webhook ${res.status}`)
 }
@@ -98,6 +203,8 @@ export async function POST(req: Request) {
     property: clean(body.property, MAX.property) || undefined,
     page: clean(body.page, MAX.page) || undefined,
     lang: clean(body.lang, MAX.lang) || undefined,
+    channel: CHANNELS.includes(body.channel as Channel) ? body.channel as Channel : undefined,
+    context: cleanContext(body.context),
   }
 
   if (lead.name.length < 2 || !isValidContact(lead.contact)) {

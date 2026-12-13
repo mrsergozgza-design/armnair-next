@@ -10,6 +10,7 @@ import { useT } from '@/lib/StaticTranslationProvider'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { statusKey } from '@/lib/translations'
 import { useToast } from '@/lib/ToastContext'
+import { trackLanding, trackFilters, trackView } from '@/lib/leadContext'
 import { useTheme } from '@/components/ThemeProvider'
 import Navbar from '@/components/Navbar'
 import Hero from '@/components/Hero'
@@ -155,6 +156,11 @@ export default function Home() {
     () => selectedId ? (data.find(c => c.id === selectedId) ?? null) : null,
     [selectedId, data]
   )
+
+  // Контекст поиска для заявки в CRM: точка входа, фильтры, просмотренные ЖК
+  useEffect(() => { trackLanding() }, [])
+  useEffect(() => { trackFilters(filters) }, [filters])
+  useEffect(() => { trackView(selectedComplex?.name) }, [selectedComplex?.name])
 
   const compareComplexes = useMemo(
     () => compareIds.map(id => data.find(c => c.id === id)).filter(Boolean) as typeof data,

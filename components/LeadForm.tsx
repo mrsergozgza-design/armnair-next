@@ -3,10 +3,17 @@ import { useState } from 'react'
 import { Check, MessageCircle } from 'lucide-react'
 import { useT } from '@/lib/StaticTranslationProvider'
 import { useLang } from '@/lib/LanguageContext'
+import { getLeadContext } from '@/lib/leadContext'
 
 const WHATSAPP_NUMBER = '971528892559'
 
 type Status = 'idle' | 'sending' | 'sent' | 'fallback' | 'error'
+type Channel = 'whatsapp' | 'telegram' | 'call'
+const CHANNELS: { id: Channel; label: string }[] = [
+  { id: 'whatsapp', label: 'WhatsApp' },
+  { id: 'telegram', label: 'Telegram' },
+  { id: 'call',     label: 'lead.call' },
+]
 
 interface LeadFormProps {
   propertyName?: string
@@ -31,6 +38,7 @@ export default function LeadForm({ propertyName }: LeadFormProps) {
   const [name, setName] = useState('')
   const [contact, setContact] = useState('')
   const [message, setMessage] = useState('')
+  const [channel, setChannel] = useState<Channel>('whatsapp')
   const [website, setWebsite] = useState('') // honeypot — люди его не видят
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState('')
@@ -56,7 +64,8 @@ export default function LeadForm({ propertyName }: LeadFormProps) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name, contact, message, website,
+          name, contact, message, website, channel,
+          context: getLeadContext(),
           property: propertyName,
           page: window.location.href,
           lang,
@@ -132,6 +141,25 @@ export default function LeadForm({ propertyName }: LeadFormProps) {
         value={contact} onChange={e => setContact(e.target.value)}
         onFocus={focus} onBlur={blur} style={inputStyle}
       />
+      <div role="radiogroup" aria-label={tr('lead.channel')} style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.58rem', color: 'var(--tm)', letterSpacing: '0.06em', marginRight: 2 }}>
+          {tr('lead.channel')}
+        </span>
+        {CHANNELS.map(ch => {
+          const active = channel === ch.id
+          return (
+            <button key={ch.id} type="button" role="radio" aria-checked={active} onClick={() => setChannel(ch.id)} style={{
+              padding: '0.3rem 0.6rem', cursor: 'pointer', borderRadius: 2,
+              background: active ? 'rgba(160,120,32,0.18)' : 'transparent',
+              border: `1px solid ${active ? 'rgba(160,120,32,0.55)' : 'var(--border-c)'}`,
+              color: active ? '#C9A96E' : 'var(--t2)',
+              fontFamily: 'var(--font-mono)', fontSize: '0.6rem', letterSpacing: '0.06em',
+            }}>
+              {ch.label.startsWith('lead.') ? tr(ch.label) : ch.label}
+            </button>
+          )
+        })}
+      </div>
       <textarea
         name="message" rows={2} maxLength={1000}
         placeholder={propertyName ? `${tr('lead.interestedIn')}: ${propertyName}` : tr('lead.message')}

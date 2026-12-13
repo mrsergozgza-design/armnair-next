@@ -250,6 +250,8 @@ const T: Dict = {
   'lead.sendWhatsApp':  { en: 'SEND VIA WHATSAPP',                       ru: 'ОТПРАВИТЬ В WHATSAPP',                          am: 'SEND VIA WHATSAPP' },
   'lead.invalid':       { en: 'Enter your name and a phone number, @telegram or email', ru: 'Укажите имя и телефон, @telegram или email', am: 'Enter your name and a phone number, @telegram or email' },
   'lead.rateLimited':   { en: 'Too many requests. Please try again later or message us.', ru: 'Слишком много заявок. Попробуйте позже или напишите нам.', am: 'Too many requests. Please try again later or message us.' },
+  'lead.channel':       { en: 'Reply via',                               ru: 'Ответить в',                                    am: 'Reply via' },
+  'lead.call':          { en: 'Call',                                    ru: 'Звонок',                                        am: 'Call' },
   'lead.privacy':       { en: 'We use your contact only to reply to this request', ru: 'Контакт используем только для ответа на заявку', am: 'We use your contact only to reply to this request' },
 
   // ── Toast notifications ───────────────────────────────────────────────
