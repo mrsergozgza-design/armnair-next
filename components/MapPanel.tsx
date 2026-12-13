@@ -4,7 +4,8 @@ import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import { useEffect, useRef } from 'react'
 import React from 'react'
-import { MapContainer, TileLayer, useMap } from 'react-leaflet'
+import { MapContainer, useMap } from 'react-leaflet'
+import MapTiles from '@/components/MapTiles'
 import L from 'leaflet'
 import 'leaflet.markercluster'
 import { Complex } from '@/lib/types'
@@ -173,9 +174,6 @@ export default function MapPanel({ complexes, onMarkerClick, theme = 'light', ho
   const { lang } = useLang()
   const markerRefs = useRef<Map<string, L.Marker>>(new Map())
   const clusterGroupRef = useRef<any>(null)
-  const tileUrl = theme === 'dark'
-    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-    : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
 
   // tStatus is only used in popup HTML (non-React), so we pass the label string
   void tStatus
@@ -188,7 +186,7 @@ export default function MapPanel({ complexes, onMarkerClick, theme = 'light', ho
       zoomControl={false}
       scrollWheelZoom={true}
     >
-      <TileLayer url={tileUrl} attribution="© OpenStreetMap © CARTO" maxZoom={19} />
+      <MapTiles theme={theme} />
       <FitBounds complexes={complexes} />
       <ClusterLayer
         complexes={complexes}

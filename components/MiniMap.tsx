@@ -1,6 +1,7 @@
 'use client'
 import L from 'leaflet'
-import { MapContainer, TileLayer, Marker } from 'react-leaflet'
+import { MapContainer, Marker } from 'react-leaflet'
+import MapTiles from '@/components/MapTiles'
 
 // Fix default icon
 delete (L.Icon.Default.prototype as unknown as Record<string, unknown>)._getIconUrl
@@ -30,9 +31,6 @@ interface MiniMapProps {
 }
 
 export default function MiniMap({ lat, lng, name, theme = 'light' }: MiniMapProps) {
-  const tileUrl = theme === 'dark'
-    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-    : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
 
   return (
     <MapContainer
@@ -46,7 +44,7 @@ export default function MiniMap({ lat, lng, name, theme = 'light' }: MiniMapProp
       touchZoom={false}
       attributionControl={false}
     >
-      <TileLayer url={tileUrl} attribution="© OpenStreetMap © CARTO" />
+      <MapTiles theme={theme} />
       <Marker position={[lat, lng]} icon={GOLD_ICON} />
     </MapContainer>
   )
