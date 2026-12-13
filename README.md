@@ -34,3 +34,11 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Хранилище ЖК и админка
+
+- ЖК хранятся в приватном Vercel Blob (`armnair/db.json`). Нужна переменная `BLOB_READ_WRITE_TOKEN` (Vercel добавляет её сам при подключении хранилища к проекту).
+- Пока хранилище пустое, сайт берёт ЖК из Google-таблицы.
+- Админка `/admin` открывается только на тестовых (preview) адресах Vercel для вошедшего владельца проекта. На живом сайте она отдаёт 404.
+- Внутренние поля (комиссия, контакты застройщика, заметки) хранятся только в базе и никогда не попадают на публичные страницы и в API.
+- Локально: `ARMNAIR_LOCAL_STORE=/путь/к/db.json npm run dev`.
