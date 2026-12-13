@@ -252,6 +252,18 @@ const T: Dict = {
   'lead.rateLimited':   { en: 'Too many requests. Please try again later or message us.', ru: 'Слишком много заявок. Попробуйте позже или напишите нам.', am: 'Too many requests. Please try again later or message us.' },
   'lead.channel':       { en: 'Reply via',                               ru: 'Ответить в',                                    am: 'Reply via' },
   'lead.call':          { en: 'Call',                                    ru: 'Звонок',                                        am: 'Call' },
+  'lead.fastReply':     { en: 'Reply within 15 min',                     ru: 'Ответим за 15 минут',                           am: 'Reply within 15 min' },
+  'lead.faster':        { en: 'Want it faster? Message us right now:',   ru: 'Хотите быстрее? Напишите прямо сейчас:',        am: 'Want it faster? Message us right now:' },
+  'lead.phone':         { en: 'Phone number',                            ru: 'Номер телефона',                                am: 'Phone number' },
+  'lead.phoneFull':     { en: 'Phone with country code',                 ru: 'Телефон с кодом страны',                        am: 'Phone with country code' },
+  'lead.country':       { en: 'Country code',                            ru: 'Код страны',                                    am: 'Country code' },
+  'lead.tgPlaceholder': { en: 'your Telegram username',                  ru: 'ваш ник в Telegram',                            am: 'your Telegram username' },
+  'lead.priceIntent':   { en: 'Prices and floor plans',                  ru: 'Цены и планировки',                             am: 'Prices and floor plans' },
+  'lead.getPrices':     { en: 'GET PRICES & FLOOR PLANS',                ru: 'УЗНАТЬ ЦЕНЫ И ПЛАНИРОВКИ',                      am: 'GET PRICES & FLOOR PLANS' },
+  'lead.nudgeTitle':    { en: 'Want a shortlist like these?',            ru: 'Подобрать похожие варианты?',                   am: 'Want a shortlist like these?' },
+  'lead.nudgeText':     { en: 'Send your contact and we will send prices and floor plans within 15 min', ru: 'Оставьте контакт, пришлём цены и планировки за 15 минут', am: 'Send your contact and we will send prices and floor plans within 15 min' },
+  'lead.nudgeCta':      { en: 'PICK FOR ME',                             ru: 'ПОДОБРАТЬ',                                     am: 'PICK FOR ME' },
+  'lead.pickIntent':    { en: 'Personal shortlist',                      ru: 'Подбор вариантов',                              am: 'Personal shortlist' },
   'lead.privacy':       { en: 'We use your contact only to reply to this request', ru: 'Контакт используем только для ответа на заявку', am: 'We use your contact only to reply to this request' },
 
   // ── Toast notifications ───────────────────────────────────────────────

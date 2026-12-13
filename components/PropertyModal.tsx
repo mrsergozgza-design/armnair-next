@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState, useRef, useCallback } from 'react'
 import dynamic from 'next/dynamic'
-import { X, Download, TrendingUp, Phone, MessageCircle, Heart, GitCompare, Link2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Train, Trees, GraduationCap, ShoppingBag, Building2, Dumbbell, MapPin, Utensils, Car } from 'lucide-react'
+import { X, Download, TrendingUp, MessageCircle, Heart, GitCompare, Link2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Train, Trees, GraduationCap, ShoppingBag, Building2, Dumbbell, MapPin, Utensils, Car } from 'lucide-react'
 import { Complex, Unit } from '@/lib/types'
 import { fmtAmd, fmtDate, statusStyle, parseYield, priceGrowth } from '@/lib/utils'
 import { useTheme } from './ThemeProvider'
@@ -252,8 +252,7 @@ export default function PropertyModal({ complex: c, onClose, onOpenContact, onOp
         onMouseEnter={e => { e.currentTarget.style.background = 'rgba(160,120,32,0.25)' }}
         onMouseLeave={e => { e.currentTarget.style.background = 'rgba(160,120,32,0.15)' }}
       >
-        <Phone size={14} />
-        {tr('modal.getConsult')}
+        {tr('lead.getPrices')}
       </button>
     </>
   )

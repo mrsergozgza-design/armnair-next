@@ -226,6 +226,8 @@ export async function POST(req: Request) {
 
   if (jobs.length === 0) {
     console.warn('[/api/lead] Получатель заявок не настроен (TELEGRAM_* / LEAD_WEBHOOK_URL)')
+    // Резерв: заявка остаётся в логах Vercel, её можно восстановить по тегу [LEAD_BACKUP]
+    console.error('[LEAD_BACKUP] not_configured', JSON.stringify(lead))
     return NextResponse.json({ ok: false, error: 'not_configured' }, { status: 503 })
   }
 
@@ -233,6 +235,9 @@ export async function POST(req: Request) {
   const delivered = results.some(r => r.status === 'fulfilled')
   results.forEach(r => { if (r.status === 'rejected') console.error('[/api/lead] Ошибка доставки:', r.reason) })
 
-  if (!delivered) return NextResponse.json({ ok: false, error: 'delivery_failed' }, { status: 502 })
+  if (!delivered) {
+    console.error('[LEAD_BACKUP] delivery_failed', JSON.stringify(lead))
+    return NextResponse.json({ ok: false, error: 'delivery_failed' }, { status: 502 })
+  }
   return NextResponse.json({ ok: true })
 }

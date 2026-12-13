@@ -18,6 +18,7 @@ import FilterBar from '@/components/FilterBar'
 import SplitPanel from '@/components/SplitPanel'
 import PropertyModal from '@/components/PropertyModal'
 import ConsultModal from '@/components/ConsultModal'
+import LeadNudge from '@/components/LeadNudge'
 import ComparisonModal from '@/components/ComparisonModal'
 import AnalyticsPage from '@/components/analytics/AnalyticsPage'
 import CatalogPage from '@/components/CatalogPage'
@@ -49,6 +50,9 @@ export default function Home() {
   const [filters, setFilters]   = useState<Filters>(DEFAULT_FILTERS)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [consultOpen, setConsultOpen] = useState(false)
+  const [consultIntent, setConsultIntent] = useState<string | undefined>(undefined)
+  const [nudgeOpen, setNudgeOpen] = useState(false)
+  const viewedIdsRef = useRef<Set<string>>(new Set())
   const [mobileMapTrigger, setMobileMapTrigger] = useState(0)
   const [mapFocusId, setMapFocusId] = useState<string | null>(null)
   const [pendingPropertyId, setPendingPropertyId] = useState<string | null>(null)
@@ -331,8 +335,18 @@ export default function Home() {
 
       <PropertyModal
         complex={selectedComplex}
-        onClose={() => setSelectedId(null)}
-        onOpenContact={() => setConsultOpen(true)}
+        onClose={() => {
+          if (selectedId) viewedIdsRef.current.add(selectedId)
+          setSelectedId(null)
+          // После 3 просмотренных ЖК один раз за сессию предлагаем подбор
+          try {
+            if (viewedIdsRef.current.size >= 3 && !sessionStorage.getItem('armnair_nudge_shown')) {
+              sessionStorage.setItem('armnair_nudge_shown', '1')
+              setNudgeOpen(true)
+            }
+          } catch { /* sessionStorage недоступен */ }
+        }}
+        onOpenContact={() => { setConsultIntent(tr('lead.priceIntent')); setConsultOpen(true) }}
         isFavorite={selectedId ? favorites.has(selectedId) : false}
         onToggleFavorite={() => {
           if (!selectedId) return
@@ -362,7 +376,12 @@ export default function Home() {
           }, delay)
         }}
       />
-      <ConsultModal open={consultOpen} onClose={() => setConsultOpen(false)} propertyName={selectedComplex?.name} />
+      <ConsultModal open={consultOpen} onClose={() => { setConsultOpen(false); setConsultIntent(undefined) }} propertyName={selectedComplex?.name} intent={consultIntent} />
+      <LeadNudge
+        open={nudgeOpen && !consultOpen && !selectedId}
+        onClose={() => setNudgeOpen(false)}
+        onPick={() => { setNudgeOpen(false); setConsultIntent(tr('lead.pickIntent')); setConsultOpen(true) }}
+      />
 
       {compareOpen && compareComplexes.length > 0 && (
         <ComparisonModal
