@@ -312,6 +312,11 @@ export async function adminImportFromSheet(): Promise<{ added: number; skipped: 
   const incoming = sheetRowsToComplexes(rows, priceHistory, units)
   return mutateStore(doc => {
     let added = 0, skipped = 0
+    // Приводим старые адреса страниц к новому правилу (без «&» и прочих знаков)
+    for (const x of doc.complexes) {
+      const clean = toSlug(x.slug)
+      if (clean && clean !== x.slug && !doc.complexes.some(y => y.slug === clean)) x.slug = clean
+    }
     for (const c of incoming) {
       if (doc.complexes.some(x => x.slug === c.slug)) { skipped++; continue }
       doc.complexes.push({ ...c, id: doc.next_id++ })
