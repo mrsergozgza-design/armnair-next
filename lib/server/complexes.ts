@@ -99,9 +99,9 @@ export function toPublic(c: StoredComplex): Complex {
 
 /** Данные из Google-таблицы (пока хранилище пустое): вычищаем внутренние поля. */
 function stripInternal(c: Complex): Complex {
-  const copy: Complex = { ...c, slug: c.slug ?? toSlug(c.name) }
-  delete copy.commission
-  delete copy.contact
+  const copy = { ...c, slug: c.slug ?? toSlug(c.name) } as Complex & Record<string, unknown>
+  // Таблица уже не отдаёт эти поля, но на всякий случай вычищаем всё внутреннее
+  for (const k of ['commission', 'contact', 'internal_notes']) delete copy[k]
   return copy
 }
 

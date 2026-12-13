@@ -10,6 +10,7 @@ import { useT } from '@/lib/StaticTranslationProvider'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { statusKey } from '@/lib/translations'
 import { useToast } from '@/lib/ToastContext'
+import { trackLanding, trackFilters, trackView } from '@/lib/leadContext'
 import { useTheme } from '@/components/ThemeProvider'
 import Navbar from '@/components/Navbar'
 import Hero from '@/components/Hero'
@@ -17,6 +18,7 @@ import FilterBar from '@/components/FilterBar'
 import SplitPanel from '@/components/SplitPanel'
 import PropertyModal from '@/components/PropertyModal'
 import ConsultModal from '@/components/ConsultModal'
+import LeadNudge from '@/components/LeadNudge'
 import ComparisonModal from '@/components/ComparisonModal'
 import AnalyticsPage from '@/components/analytics/AnalyticsPage'
 import CatalogPage from '@/components/CatalogPage'
@@ -49,6 +51,9 @@ export default function HomeClient({ initialData }: { initialData: Complex[] }) 
   const [filters, setFilters]   = useState<Filters>(DEFAULT_FILTERS)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [consultOpen, setConsultOpen] = useState(false)
+  const [consultIntent, setConsultIntent] = useState<string | undefined>(undefined)
+  const [nudgeOpen, setNudgeOpen] = useState(false)
+  const viewedIdsRef = useRef<Set<string>>(new Set())
   const [mobileMapTrigger, setMobileMapTrigger] = useState(0)
   const [mapFocusId, setMapFocusId] = useState<string | null>(null)
   const [pendingPropertyId, setPendingPropertyId] = useState<string | null>(null)
@@ -157,6 +162,11 @@ export default function HomeClient({ initialData }: { initialData: Complex[] }) 
     () => selectedId ? (data.find(c => c.id === selectedId) ?? null) : null,
     [selectedId, data]
   )
+
+  // Контекст поиска для заявки в CRM: точка входа, фильтры, просмотренные ЖК
+  useEffect(() => { trackLanding() }, [])
+  useEffect(() => { trackFilters(filters) }, [filters])
+  useEffect(() => { trackView(selectedComplex?.name) }, [selectedComplex?.name])
 
   const compareComplexes = useMemo(
     () => compareIds.map(id => data.find(c => c.id === id)).filter(Boolean) as typeof data,
@@ -327,8 +337,18 @@ export default function HomeClient({ initialData }: { initialData: Complex[] }) 
 
       <PropertyModal
         complex={selectedComplex}
-        onClose={() => setSelectedId(null)}
-        onOpenContact={() => setConsultOpen(true)}
+        onClose={() => {
+          if (selectedId) viewedIdsRef.current.add(selectedId)
+          setSelectedId(null)
+          // После 3 просмотренных ЖК один раз за сессию предлагаем подбор
+          try {
+            if (viewedIdsRef.current.size >= 3 && !sessionStorage.getItem('armnair_nudge_shown')) {
+              sessionStorage.setItem('armnair_nudge_shown', '1')
+              setNudgeOpen(true)
+            }
+          } catch { /* sessionStorage недоступен */ }
+        }}
+        onOpenContact={() => { setConsultIntent(tr('lead.priceIntent')); setConsultOpen(true) }}
         isFavorite={selectedId ? favorites.has(selectedId) : false}
         onToggleFavorite={() => {
           if (!selectedId) return
@@ -358,7 +378,12 @@ export default function HomeClient({ initialData }: { initialData: Complex[] }) 
           }, delay)
         }}
       />
-      <ConsultModal open={consultOpen} onClose={() => setConsultOpen(false)} propertyName={selectedComplex?.name} />
+      <ConsultModal open={consultOpen} onClose={() => { setConsultOpen(false); setConsultIntent(undefined) }} propertyName={selectedComplex?.name} intent={consultIntent} />
+      <LeadNudge
+        open={nudgeOpen && !consultOpen && !selectedId}
+        onClose={() => setNudgeOpen(false)}
+        onPick={() => { setNudgeOpen(false); setConsultIntent(tr('lead.pickIntent')); setConsultOpen(true) }}
+      />
 
       {compareOpen && compareComplexes.length > 0 && (
         <ComparisonModal

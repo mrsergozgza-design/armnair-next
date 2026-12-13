@@ -27,8 +27,6 @@ export interface Complex {
   payment_plan?: string;      // Payment Plan
   subway_station?: string;    // Subway stancion
   infrastructure?: string;    // School/kindergarten/mall/university
-  commission?: string;        // Commission, %
-  contact?: string;           // контактное лицо (почта, тел)
   website?: string;           // Сайт, ссылка
   developer_logo?: string;    // Developer_Logo — URL логотипа застройщика
   developer_description?: string; // Developer_Description — описание застройщика

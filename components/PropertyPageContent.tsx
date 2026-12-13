@@ -9,6 +9,7 @@ import { useTheme } from './ThemeProvider'
 import { useLang } from '@/lib/LanguageContext'
 import { useT, useTStatus } from '@/lib/StaticTranslationProvider'
 import { useAutoTranslateBatch } from '@/lib/useAutoTranslate'
+import { trackLanding, trackView } from '@/lib/leadContext'
 import {
   Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement,
   BarElement, Filler, Tooltip,
@@ -39,6 +40,7 @@ export default function PropertyPageContent({ property: c }: { property: Complex
   )
 
   const [consultOpen, setConsultOpen] = useState(false)
+  useEffect(() => { trackLanding(); trackView(c.name) }, [c.name])
 
   // Tax calculator state
   const [area, setArea] = useState(60)
@@ -270,15 +272,13 @@ export default function PropertyPageContent({ property: c }: { property: Complex
             </div>
 
             {/* Characteristics */}
-            {(c.unit_type || c.min_area || c.subway_station || c.commission || c.contact || c.website) && (
+            {(c.unit_type || c.min_area || c.subway_station || c.website) && (
               <div style={{ marginBottom: '1.5rem' }}>
                 <h4 style={{ fontFamily: 'var(--font-mono)', fontSize: '0.65rem', color: 'var(--tm)', letterSpacing: '0.12em', marginBottom: 8, textTransform: 'uppercase' }}>{tr('modal.characteristics')}</h4>
                 {[
                   c.unit_type      && { label: tr('modal.unitType'),   value: translated.unit_type || c.unit_type },
                   c.min_area       && { label: tr('modal.minArea'),    value: `${c.min_area} м²` },
                   c.subway_station && { label: tr('modal.subway'),     value: translated.subway_station || c.subway_station },
-                  c.commission     && { label: tr('modal.commission'), value: `${c.commission}%` },
-                  c.contact        && { label: tr('modal.contact'),    value: c.contact },
                 ].filter(Boolean).map((row, i) => {
                   const r = row as { label: string; value: string }
                   return (
@@ -532,12 +532,15 @@ export default function PropertyPageContent({ property: c }: { property: Complex
               </div>
             )}
 
-            {/* CTA */}
-            <a href="https://wa.me/971528892559" target="_blank" rel="noopener noreferrer"
+            {/* CTA: основная кнопка открывает форму заявки, WhatsApp вторым */}
+            <button
+              type="button"
+              onClick={() => setConsultOpen(true)}
               style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+                width: '100%',
                 background: 'rgba(160,120,32,0.15)', border: '1px solid rgba(160,120,32,0.4)',
-                color: '#C9A96E', textDecoration: 'none',
+                color: '#C9A96E', cursor: 'pointer',
                 fontFamily: 'var(--font-mono)', fontSize: '0.72rem',
                 letterSpacing: '0.1em', padding: '0.75rem',
                 transition: 'background 0.2s',
@@ -545,17 +548,17 @@ export default function PropertyPageContent({ property: c }: { property: Complex
               onMouseEnter={e => (e.currentTarget.style.background = 'rgba(160,120,32,0.25)')}
               onMouseLeave={e => (e.currentTarget.style.background = 'rgba(160,120,32,0.15)')}
             >
-              <Phone size={14} />
-              {tr('modal.getConsult')}
-            </a>
-            <button
-              type="button"
-              onClick={() => setConsultOpen(true)}
+              {tr('lead.getPrices')}
+            </button>
+            <div style={{ textAlign: 'center', marginTop: 6, fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--t3, #888)', letterSpacing: '0.05em' }}>
+              {tr('lead.fastReply')}
+            </div>
+            <a href="https://wa.me/971528892559" target="_blank" rel="noopener noreferrer"
               style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                 width: '100%', marginTop: 8,
                 background: 'transparent', border: '1px solid rgba(160,120,32,0.25)',
-                color: 'var(--t2)', cursor: 'pointer',
+                color: 'var(--t2)', textDecoration: 'none',
                 fontFamily: 'var(--font-mono)', fontSize: '0.68rem',
                 letterSpacing: '0.1em', padding: '0.7rem',
                 transition: 'border-color 0.2s',
@@ -563,12 +566,13 @@ export default function PropertyPageContent({ property: c }: { property: Complex
               onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(160,120,32,0.5)')}
               onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(160,120,32,0.25)')}
             >
-              {tr('consult.leaveRequest')}
-            </button>
+              <Phone size={14} />
+              {tr('modal.getConsult')}
+            </a>
           </div>
         </div>
       </div>
-      <ConsultModal open={consultOpen} onClose={() => setConsultOpen(false)} propertyName={c.name} />
+      <ConsultModal open={consultOpen} onClose={() => setConsultOpen(false)} propertyName={c.name} intent={tr('lead.priceIntent')} />
     </div>
   )
 }

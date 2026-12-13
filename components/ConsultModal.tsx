@@ -8,9 +8,10 @@ interface ConsultModalProps {
   open: boolean
   onClose: () => void
   propertyName?: string
+  intent?: string
 }
 
-export default function ConsultModal({ open, onClose, propertyName }: ConsultModalProps) {
+export default function ConsultModal({ open, onClose, propertyName, intent }: ConsultModalProps) {
   const tr = useT()
 
   useEffect(() => {
@@ -113,7 +114,7 @@ export default function ConsultModal({ open, onClose, propertyName }: ConsultMod
 
         {/* Lead form */}
         <div style={{ padding: '1rem 1.5rem 0.25rem' }}>
-          <LeadForm propertyName={propertyName} />
+          <LeadForm propertyName={propertyName} intent={intent} />
         </div>
 
         {/* Contacts */}
