@@ -270,15 +270,13 @@ export default function PropertyPageContent({ property: c }: { property: Complex
             </div>
 
             {/* Characteristics */}
-            {(c.unit_type || c.min_area || c.subway_station || c.commission || c.contact || c.website) && (
+            {(c.unit_type || c.min_area || c.subway_station || c.website) && (
               <div style={{ marginBottom: '1.5rem' }}>
                 <h4 style={{ fontFamily: 'var(--font-mono)', fontSize: '0.65rem', color: 'var(--tm)', letterSpacing: '0.12em', marginBottom: 8, textTransform: 'uppercase' }}>{tr('modal.characteristics')}</h4>
                 {[
                   c.unit_type      && { label: tr('modal.unitType'),   value: translated.unit_type || c.unit_type },
                   c.min_area       && { label: tr('modal.minArea'),    value: `${c.min_area} м²` },
                   c.subway_station && { label: tr('modal.subway'),     value: translated.subway_station || c.subway_station },
-                  c.commission     && { label: tr('modal.commission'), value: `${c.commission}%` },
-                  c.contact        && { label: tr('modal.contact'),    value: c.contact },
                 ].filter(Boolean).map((row, i) => {
                   const r = row as { label: string; value: string }
                   return (

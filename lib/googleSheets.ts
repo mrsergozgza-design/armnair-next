@@ -145,8 +145,8 @@ function rowToComplex(row: Record<string, string>): Complex | null {
     payment_plan: row['payment_plan']?.trim()       || undefined,
     subway_station: row['subway_station']?.trim()   || undefined,
     infrastructure: row['infrastructure']?.trim()   || undefined,
-    commission:   row['commission']?.trim()         || undefined,
-    contact:      row['contact']?.trim()            || undefined,
+    // Колонки commission и contact (комиссия и контакт застройщика) — внутренние.
+    // Намеренно НЕ читаем их: иначе они попадают в /api/properties и на страницы ЖК.
     website:      row['website']?.trim()            || undefined,
     developer_logo:        row['developer_logo']?.trim()        || undefined,
     developer_description: row['developer_description']?.trim() || undefined,

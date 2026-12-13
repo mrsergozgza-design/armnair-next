@@ -55,8 +55,6 @@ const T: Dict = {
   'modal.unitType':        { en: 'Unit type',         ru: 'Тип объекта',        am: 'Unit type' },
   'modal.minArea':         { en: 'Min. area',         ru: 'Мин. площадь',       am: 'Min. area' },
   'modal.subway':          { en: 'Subway',            ru: 'Метро',              am: 'Subway' },
-  'modal.commission':      { en: 'Commission',        ru: 'Комиссия',           am: 'Commission' },
-  'modal.contact':         { en: 'Contact',           ru: 'Контакт',            am: 'Contact' },
   'modal.website':         { en: 'Website',           ru: 'Сайт',               am: 'Website' },
   'modal.developer_label': { en: 'DEVELOPER',         ru: 'ЗАСТРОЙЩИК',         am: 'DEVELOPER' },
   'modal.readMore':        { en: 'READ MORE',         ru: 'ЧИТАТЬ ДАЛЕЕ',       am: 'READ MORE' },
