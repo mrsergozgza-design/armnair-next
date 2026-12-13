@@ -219,6 +219,26 @@ export async function fetchUnits(): Promise<Unit[]> {
   }
 }
 
+/** Сырые строки листа Info (заголовки нормализованы) — для импорта в базу. */
+export async function fetchSheetRows(): Promise<Record<string, string>[]> {
+  const csvUrl = process.env.GOOGLE_SHEET_CSV_URL ?? CSV_URL
+  const response = await fetch(csvUrl, { cache: 'no-store' })
+  if (!response.ok) throw new Error(`CSV fetch failed: ${response.status} ${response.statusText}`)
+  const { data } = Papa.parse<Record<string, string>>(await response.text(), {
+    header: true,
+    skipEmptyLines: true,
+    transformHeader: h => h.trim().toLowerCase().replace(/[\s,()]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, ''),
+  })
+  return data
+}
+
+/** Сырые точки истории цен из листа Price History — для импорта в базу. */
+export async function fetchSheetPriceHistory(): Promise<Record<string, PricePoint[]>> {
+  return fetchPriceHistory()
+}
+
+export { rowToComplex as sheetRowToComplex, convertDriveUrl as sheetImageUrl }
+
 export async function fetchComplexesFromSheets(): Promise<Complex[]> {
   const csvUrl = process.env.GOOGLE_SHEET_CSV_URL ?? CSV_URL
 

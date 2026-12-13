@@ -11,9 +11,12 @@ export interface Unit {
 
 export interface Complex {
   // Core fields (always present)
-  id: string; name: string; developer: string; district: string;
+  id: string; slug?: string; name: string; developer: string; district: string;
   price_amd: number; price_usd: number; status: string; tax_refund: boolean;
   yield: string; last_updated: string; lat: number; lng: number;
+  price_amd_max?: number;     // верхняя граница, если цена указана диапазоном
+  price_note?: string;        // цена текстом, если её не свести к числу ("Таунхаусы от ...")
+  price_checked_at?: string;  // дата, когда цену последний раз проверили (YYYY-MM-DD)
   presentation?: string; history: PricePoint[]; description: string; image?: string;
   images?: string[]        // from Main_Images — comma-separated direct URLs
   media_folder?: string    // from Media_Folder_Link

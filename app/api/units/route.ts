@@ -1,12 +1,11 @@
 import { NextResponse } from 'next/server'
-import { fetchUnits } from '@/lib/googleSheets'
+import { getPublicUnits } from '@/lib/server/complexes'
 
 export const revalidate = 60
 
 export async function GET() {
   try {
-    const units = await fetchUnits()
-    return NextResponse.json({ units })
+    return NextResponse.json({ units: await getPublicUnits() })
   } catch (err) {
     console.error('[/api/units] Ошибка:', err)
     return NextResponse.json({ units: [] })

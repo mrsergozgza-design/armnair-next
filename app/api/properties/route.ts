@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server'
-import { fetchComplexesFromSheets } from '@/lib/googleSheets'
+import { getPublicComplexes } from '@/lib/server/complexes'
 import { FALLBACK } from '@/lib/data'
 
 export const revalidate = 60
 
+// Только публичные поля: комиссии и контакты сюда не попадают.
 export async function GET() {
   try {
-    const complexes = await fetchComplexesFromSheets()
+    const complexes = await getPublicComplexes()
     if (complexes.length === 0) {
-      console.warn('[/api/properties] Таблица пустая — используем FALLBACK')
       return NextResponse.json({ complexes: FALLBACK, source: 'fallback-empty' })
     }
     return NextResponse.json({ complexes })

@@ -2,6 +2,7 @@
 import { memo, useState, useCallback, useRef } from 'react'
 import Image from 'next/image'
 import { Complex } from '@/lib/types'
+import { toSlug } from '@/lib/site'
 import { fmtAmd, statusStyle, freshLabel, priceGrowth } from '@/lib/utils'
 import { ArrowRight, Heart, GitCompare, ChevronLeft, ChevronRight, Home } from 'lucide-react'
 import { useLang } from '@/lib/LanguageContext'
@@ -287,7 +288,11 @@ function PropertyCard({ complex: c, onClick, onHover, isFavorite = false, onTogg
         </div>
 
         <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 400, color: 'var(--t1)', margin: '0 0 0.55rem 0', lineHeight: 1.1 }}>
-          {c.name}
+          <a
+            href={`/property/${encodeURIComponent(c.slug || toSlug(c.name))}`}
+            onClick={e => e.preventDefault()}
+            style={{ color: 'inherit', textDecoration: 'none' }}
+          >{c.name}</a>
         </h3>
 
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 7, marginBottom: '0.6rem' }}>

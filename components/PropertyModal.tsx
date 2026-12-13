@@ -333,7 +333,7 @@ export default function PropertyModal({ complex: c, onClose, onOpenContact, onOp
           {/* Share */}
           <button
             onClick={() => {
-              const slug = c.name.toLowerCase().replace(/\s+/g, '-')
+              const slug = encodeURIComponent(c.slug || c.name.toLowerCase().replace(/\s+/g, '-'))
               const url = `${window.location.origin}/property/${slug}`
               navigator.clipboard.writeText(url).then(() => showToast(tr('toast.linkCopied')))
             }}
