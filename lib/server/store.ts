@@ -86,11 +86,20 @@ export async function loadStore(): Promise<Loaded> {
       return { doc: emptyDoc(), etag: null }
     }
   }
-  const { get } = await blobApi()
+  const { get, head, BlobNotFoundError } = await blobApi()
+  // etag берём из head(): это тот же формат, что ждёт put({ ifMatch }). Заголовок etag у get() отдаётся
+  // через CDN в другом виде, и с ним каждая вторая запись падала как «конфликт».
+  let etag: string | null = null
+  try {
+    etag = (await head(BLOB_PATH)).etag || null
+  } catch (err) {
+    if (err instanceof BlobNotFoundError) return { doc: emptyDoc(), etag: null }
+    throw err
+  }
   const res = await get(BLOB_PATH, { access: 'private', useCache: false })
   if (!res || res.statusCode !== 200 || !res.stream) return { doc: emptyDoc(), etag: null }
   const text = await new Response(res.stream).text()
-  return { doc: JSON.parse(text) as StoreDoc, etag: res.blob.etag ?? null }
+  return { doc: JSON.parse(text) as StoreDoc, etag }
 }
 
 export class StoreConflictError extends Error {
@@ -121,7 +130,8 @@ export async function saveStore(doc: StoreDoc, etag: string | null): Promise<voi
       ...(etag ? { ifMatch: etag } : {}),
     })
   } catch (err) {
-    if (etag && /precondition|412|etag/i.test(String(err))) throw new StoreConflictError()
+    const { BlobPreconditionFailedError } = await blobApi()
+    if (etag && (err instanceof BlobPreconditionFailedError || /precondition|412/i.test(String(err)))) throw new StoreConflictError()
     throw err
   }
 }
